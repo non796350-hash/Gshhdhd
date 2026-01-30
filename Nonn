@@ -1,0 +1,58 @@
+local player = game.Players.LocalPlayer
+
+-- สร้าง UI
+local gui = Instance.new("ScreenGui")
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local button = Instance.new("TextButton")
+button.Parent = gui
+button.Size = UDim2.new(0,120,0,50)
+button.Position = UDim2.new(0.8,0,0.7,0)
+button.BackgroundColor3 = Color3.fromRGB(0,170,255)
+button.Text = "พุ่งโจมตี"
+button.TextScaled = true
+button.Active = true
+button.Draggable = true -- ลากปุ่มได้
+
+-- หาเป้าหมายใกล้สุด
+local function getNearestPlayer()
+	local character = player.Character
+	if not character then return end
+	
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	
+	local nearest = nil
+	local shortest = math.huge
+
+	for _, plr in pairs(game.Players:GetPlayers()) do
+		if plr ~= player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+			local dist = (plr.Character.HumanoidRootPart.Position - root.Position).Magnitude
+			if dist < shortest then
+				shortest = dist
+				nearest = plr
+			end
+		end
+	end
+	
+	return nearest
+end
+
+-- พุ่งหาเป้าหมาย
+local function dashToTarget()
+	local target = getNearestPlayer()
+	if not target then return end
+	
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local targetRoot = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+	
+	if root and targetRoot then
+		root.Velocity = (targetRoot.Position - root.Position).Unit * 120
+	end
+end
+
+-- กดปุ่มแล้วพุ่ง
+button.MouseButton1Click:Connect(function()
+	dashToTarget()
+end)
